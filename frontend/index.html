@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Acompanhamento Farmacoterapêutico — Grupo 5 (CIn/UFPE)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                <i class="bi bi-capsule-pill fs-4"></i>
+                <span>Acompanhamento Farmacoterapêutico <small class="fw-normal opacity-75">| Grupo 5</small></span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <span id="api-status-badge" class="badge bg-light text-primary">
+                    <i class="bi bi-hdd-network me-1"></i>API Conectada
+                </span>
+                <a href="http://localhost:8000/docs" target="_blank" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-braces me-1"></i>Swagger /docs
+                </a>
+                <button class="btn btn-sm btn-light text-primary fw-semibold" onclick="refreshAll()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Atualizar Dados
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid px-4 py-4">
+        <div id="alert-container"></div>
+
+        <div class="row g-4">
+            <!-- Sidebar Navigation -->
+            <div class="col-lg-2 col-md-3">
+                <div class="card content-card p-3 sticky-top" style="top: 4.5rem;">
+                    <div class="text-uppercase text-muted fw-bold small mb-2 px-2">Módulos do Sistema</div>
+                    <nav class="nav flex-column sidebar-nav" id="main-tabs">
+                        <a class="nav-link active" href="#" data-section="dashboard">
+                            <i class="bi bi-speedometer2 me-2"></i>Visão Geral
+                        </a>
+                        <a class="nav-link" href="#" data-section="pacientes">
+                            <i class="bi bi-people me-2"></i>Pacientes
+                        </a>
+                        <a class="nav-link" href="#" data-section="profissionais">
+                            <i class="bi bi-person-badge me-2"></i>Profissionais & Estag.
+                        </a>
+                        <a class="nav-link" href="#" data-section="estabelecimentos">
+                            <i class="bi bi-hospital me-2"></i>Estabelecimentos
+                        </a>
+                        <a class="nav-link" href="#" data-section="atendimentos">
+                            <i class="bi bi-clipboard2-pulse me-2"></i>Atendimentos
+                        </a>
+                        <a class="nav-link" href="#" data-section="consultas">
+                            <i class="bi bi-journal-medical me-2"></i>Histórico Consultas
+                        </a>
+                        <a class="nav-link" href="#" data-section="agendamentos">
+                            <i class="bi bi-calendar-check me-2"></i>Agendamentos
+                        </a>
+                        <a class="nav-link" href="#" data-section="medicoes">
+                            <i class="bi bi-activity me-2"></i>Medições Clínicas
+                        </a>
+                        <a class="nav-link" href="#" data-section="medicamentos">
+                            <i class="bi bi-capsule me-2"></i>Medicamentos & Uso
+                        </a>
+                        <a class="nav-link" href="#" data-section="clinico">
+                            <i class="bi bi-file-earmark-medical me-2"></i>Alergias, Cond. & Exames
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-lg-10 col-md-9">
+                <!-- 1. DASHBOARD -->
+                <section id="sec-dashboard" class="spa-section">
+                    <div class="card content-card p-4 mb-4">
+                        <h4 class="fw-bold mb-1">Painel Geral — Sistema de Acompanhamento Farmacoterapêutico</h4>
+                        <p class="text-muted mb-3">
+                            Disciplina de Banco de Dados (CIn/UFPE) • Prof. Flavio Arthur Oliveira Santos • Etapas 3 e 4 com Revisões da Etapa 2 Aplicadas
+                        </p>
+                        <div class="row g-3" id="dashboard-counters"></div>
+                    </div>
+
+                    <div class="card content-card p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-check2-circle text-success me-2"></i>Revisões da Etapa 2 Implementadas no Banco Físico</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light h-100">
+                                    <h6 class="fw-bold text-primary">1. CONSULTA &rarr; ATENDIMENTO</h6>
+                                    <p class="small mb-0">A tabela de atendimento clínico atual (com <code>cpf_paciente</code>, <code>cpf_profissional_resp</code>, <code>cpf_estagiario</code>, <code>id_estabelecimento</code>, <code>data_realizacao</code>, <code>especialidade_medica</code>) foi renomeada para <code>ATENDIMENTO</code>, atualizando a FK <code>id_atendimento</code> em <code>MEDICAO_CLINICA</code>.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light h-100">
+                                    <h6 class="fw-bold text-primary">2. Nova Tabela CONSULTA (Histórico Clínico)</h6>
+                                    <p class="small mb-0">Criada a tabela <code>CONSULTA</code> (<code>id_consulta</code> PK, <code>cpf_paciente</code> FK NOT NULL, <code>data_consulta</code>, <code>resumo_historico</code>, <code>observacoes</code>) para registrar o histórico clínico do paciente, separada de <code>RESULTADO_EXAME</code>.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light h-100">
+                                    <h6 class="fw-bold text-primary">3. USO_MEDICAMENTO Associativa N:N (PK Composta)</h6>
+                                    <p class="small mb-0">Transformada em associativa N:N entre <code>PACIENTE</code> e <code>MEDICAMENTO</code> com chave primária composta <code>(cpf_paciente, id_medicamento, data_inicio)</code> e restrição <code>CHECK (origem_uso IN ('prescrito', 'conta_propria'))</code>.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light h-100">
+                                    <h6 class="fw-bold text-primary">4. Herança Disjunta, ON DELETE RESTRICT e UNIQUE</h6>
+                                    <p class="small mb-0">Especialização disjunta de <code>PESSOA</code> (<code>PACIENTE</code>, <code>PROFISSIONAL_DE_SAUDE</code>, <code>ESTAGIARIO</code>) garantida por trigger no PostgreSQL + API, <code>UNIQUE(conselho_registro, numero_registro)</code> e todas as FKs com <code>ON DELETE RESTRICT</code>.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PACIENTES -->
+                <section id="sec-pacientes" class="spa-section d-none">
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Pacientes (PESSOA &rarr; PACIENTE)</h4>
+                                <small class="text-muted">Gerenciamento completo de pacientes com validação de herança disjunta e restrições CHECK</small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openPacienteModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Paciente
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>CPF (PK)</th>
+                                        <th>Nome Completo</th>
+                                        <th>Nascimento / Sexo</th>
+                                        <th>Raça/Cor &amp; Est. Civil</th>
+                                        <th>Cartão SUS / Plano</th>
+                                        <th>Cidade/UF</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-pacientes"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. PROFISSIONAIS E ESTAGIÁRIOS -->
+                <section id="sec-profissionais" class="spa-section d-none">
+                    <div class="card content-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Profissionais de Saúde (PESSOA &rarr; PROFISSIONAL_DE_SAUDE)</h4>
+                                <small class="text-muted">Restrição UNIQUE(conselho_registro, numero_registro) e herança disjunta de PESSOA</small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openProfissionalModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Profissional
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>CPF (PK)</th>
+                                        <th>Nome Completo</th>
+                                        <th>Conselho / Registro (UNIQUE)</th>
+                                        <th>Especialidade / Área</th>
+                                        <th>Instituição de Vínculo</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-profissionais"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Estagiários (PESSOA &rarr; ESTAGIARIO)</h4>
+                                <small class="text-muted">Estudantes em formação supervisionados nos atendimentos clínicos</small>
+                            </div>
+                            <button class="btn btn-outline-primary" onclick="openEstagiarioModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Estagiário
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>CPF (PK)</th>
+                                        <th>Nome Completo</th>
+                                        <th>Telefone</th>
+                                        <th>Instituição de Ensino</th>
+                                        <th>Curso de Formação</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-estagiarios"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. ESTABELECIMENTOS -->
+                <section id="sec-estabelecimentos" class="spa-section d-none">
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Estabelecimentos de Saúde</h4>
+                                <small class="text-muted">Hospitais, ambulatórios e clínicas com CHECK (tipo_atendimento IN ('publico', 'privado'))</small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openEstabelecimentoModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Estabelecimento
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Nome</th>
+                                        <th>Tipo Atendimento</th>
+                                        <th>Endereço</th>
+                                        <th>Bairro / Cidade - UF</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-estabelecimentos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. ATENDIMENTOS (Antiga CONSULTA) -->
+                <section id="sec-atendimentos" class="spa-section d-none">
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Atendimentos Clínicos (Tabela <code>ATENDIMENTO</code>)</h4>
+                                <small class="text-muted">[Correção 1 Etapa 2] Antiga tabela CONSULTA renomeada para ATENDIMENTO</small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openAtendimentoModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Atendimento
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Data / Hora</th>
+                                        <th>Especialidade Médica</th>
+                                        <th>Paciente</th>
+                                        <th>Profissional Resp.</th>
+                                        <th>Estagiário</th>
+                                        <th>Estabelecimento</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-atendimentos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. HISTÓRICO DE CONSULTAS (Nova CONSULTA) -->
+                <section id="sec-consultas" class="spa-section d-none">
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Histórico Clínico de Consultas (Tabela <code>CONSULTA</code>)</h4>
+                                <small class="text-muted">[Correção 2 Etapa 2] Registro de histórico clínico do paciente separado de RESULTADO_EXAME</small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openConsultaModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Registro de Consulta
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Data Consulta</th>
+                                        <th>Paciente</th>
+                                        <th>Resumo do Histórico Clínico</th>
+                                        <th>Observações</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-consultas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. AGENDAMENTOS E TIPOS DE PARÂMETRO -->
+                <section id="sec-agendamentos" class="spa-section d-none">
+                    <div class="card content-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Agendamentos de Medição (<code>AGENDAMENTO_MEDICAO</code>)</h4>
+                                <small class="text-muted">Inclui associação N:N com Tipos de Parâmetro (<code>AGENDAMENTO_TIPO_PARAMETRO</code>)</small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openAgendamentoModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Agendamento
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Data/Hora Prevista</th>
+                                        <th>Status</th>
+                                        <th>Paciente</th>
+                                        <th>Profissional</th>
+                                        <th>Parâmetros Associados (N:N)</th>
+                                        <th>Orientações</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-agendamentos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Tipos de Parâmetro Clínico (<code>TIPO_PARAMETRO</code>)</h4>
+                                <small class="text-muted">Parâmetros aferidos nas medições clínicas e agendamentos</small>
+                            </div>
+                            <button class="btn btn-outline-primary" onclick="openTipoParametroModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Tipo de Parâmetro
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Nome do Parâmetro</th>
+                                        <th>Unidade</th>
+                                        <th>Faixa de Referência</th>
+                                        <th>Profissional que Cadastrou</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-tipos-parametro"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. MEDIÇÕES CLÍNICAS -->
+                <section id="sec-medicoes" class="spa-section d-none">
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Medições Clínicas (<code>MEDICAO_CLINICA</code>)</h4>
+                                <small class="text-muted">[Correção 1 Etapa 2] FK atualizada para <code>id_atendimento</code> referenciando <code>ATENDIMENTO</code></small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openMedicaoModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Nova Medição Clínica
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Data / Hora</th>
+                                        <th>Paciente</th>
+                                        <th>Parâmetro</th>
+                                        <th>Valor Aferido</th>
+                                        <th>Agendamento (FK)</th>
+                                        <th>Atendimento (FK)</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-medicoes"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. MEDICAMENTOS E USO DE MEDICAMENTOS (N:N PK COMPOSTA) -->
+                <section id="sec-medicamentos" class="spa-section d-none">
+                    <div class="card content-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Uso de Medicamentos (<code>USO_MEDICAMENTO</code> — Associativa N:N)</h4>
+                                <small class="text-muted">[Correção 3 Etapa 2] Chave Primária Composta: <code>(cpf_paciente, id_medicamento, data_inicio)</code></small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openUsoMedicamentoModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Uso de Medicamento
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>PK Composta (Paciente + Med + Início)</th>
+                                        <th>Dose / Forma / Via</th>
+                                        <th>Frequência</th>
+                                        <th>Origem Uso</th>
+                                        <th>Término</th>
+                                        <th>Instruções Adicionais</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-uso-medicamentos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card content-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Catálogo de Medicamentos (<code>MEDICAMENTO</code>)</h4>
+                                <small class="text-muted">Medicamentos disponíveis para prescrição, registro de uso e alergias</small>
+                            </div>
+                            <button class="btn btn-outline-primary" onclick="openMedicamentoModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Medicamento
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Nome do Medicamento</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-medicamentos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. CLÍNICO COMPLEMENTAR: ALERGIAS, CONDIÇÕES E EXAMES -->
+                <section id="sec-clinico" class="spa-section d-none">
+                    <!-- Resultados de Exames -->
+                    <div class="card content-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Resultados de Exames (<code>RESULTADO_EXAME</code>)</h4>
+                                <small class="text-muted">[Correção 2 Etapa 2] Mantida separada da tabela de histórico clínico <code>CONSULTA</code></small>
+                            </div>
+                            <button class="btn btn-primary" onclick="openResultadoExameModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Resultado de Exame
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Paciente</th>
+                                        <th>Resultado Textual</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-resultados-exame"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Reações Alérgicas -->
+                    <div class="card content-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-0">Reações Alérgicas (<code>REACAO_ALERGICA</code>)</h4>
+                                <small class="text-muted">Eventos adversos e alergias medicamentosas dos pacientes</small>
+                            </div>
+                            <button class="btn btn-outline-primary" onclick="openReacaoAlergicaModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Nova Reação Alérgica
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>ID (PK)</th>
+                                        <th>Paciente</th>
+                                        <th>Medicamento Associado</th>
+                                        <th>Data Ocorrência</th>
+                                        <th>Descrição da Reação</th>
+                                        <th class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-reacoes-alergicas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Condições de Saúde e Condições do Paciente -->
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card content-card p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="fw-bold mb-0">Condições de Saúde (<code>CONDICAO_DE_SAUDE</code>)</h5>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="openCondicaoSaudeModal()">
+                                        <i class="bi bi-plus-lg"></i> Nova
+                                    </button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Condição</th>
+                                                <th>Natureza</th>
+                                                <th class="text-end">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbody-condicoes-saude"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card content-card p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="fw-bold mb-0">Condições por Paciente (<code>CONDICAO_DO_PACIENTE</code>)</h5>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="openCondicaoPacienteModal()">
+                                        <i class="bi bi-plus-lg"></i> Vincular
+                                    </button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Paciente</th>
+                                                <th>Condição</th>
+                                                <th>Diagnóstico</th>
+                                                <th class="text-end">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbody-condicoes-paciente"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dynamic Modal -->
+    <div class="modal fade" id="crudModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <form id="crudForm" onsubmit="handleFormSubmit(event)">
+                    <div class="modal-header bg-light">
+                        <h5 class="modal-title fw-bold" id="crudModalTitle">Formulário</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body" id="crudModalBody"></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

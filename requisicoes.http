@@ -1,0 +1,414 @@
+@baseUrl = http://localhost:8000
+
+###############################################################################
+# 0. RESUMO DO SISTEMA (DASHBOARD)
+###############################################################################
+
+### Obter contagem geral de registros no banco
+GET {{baseUrl}}/resumo
+Accept: application/json
+
+
+###############################################################################
+# 1. PACIENTES (PESSOA + PACIENTE - Herança Disjunta)
+###############################################################################
+
+### Listar todos os pacientes
+GET {{baseUrl}}/pacientes
+Accept: application/json
+
+### Buscar paciente por CPF
+GET {{baseUrl}}/pacientes/11122233344
+Accept: application/json
+
+### Criar novo paciente (cria registro em PESSOA e PACIENTE)
+POST {{baseUrl}}/pacientes
+Content-Type: application/json
+
+{
+  "cpf": "88899900011",
+  "nome_completo": "Carlos Eduardo Mendonça",
+  "data_nascimento": "1974-03-25",
+  "sexo_biologico": "Masculino",
+  "genero": "Homem Cis",
+  "rg": "6123987-SDS/PE",
+  "cartao_sus": "898001234567890",
+  "telefone": "(81) 99412-3344",
+  "email": "carlos.mendonca@email.com",
+  "raca_cor": "parda",
+  "estado_civil": "casado",
+  "escolaridade": "Ensino Superior Completo",
+  "ocupacao": "Engenheiro Civil",
+  "faixa_renda_familiar": "5 a 8 salários mínimos",
+  "possui_plano_saude": true,
+  "operadora_plano": "Bradesco Saúde",
+  "endereco_logradouro": "Rua do Futuro",
+  "endereco_numero": "850",
+  "endereco_complemento": "Apto 1201",
+  "endereco_bairro": "Jaqueira",
+  "endereco_cidade": "Recife",
+  "endereco_estado": "PE",
+  "endereco_cep": "52050-010",
+  "contato_emerg_nome": "Patrícia Mendonça",
+  "contato_emerg_numero": "(81) 99412-9988",
+  "contato_emerg_relacao": "Esposa"
+}
+
+### Atualizar paciente
+PUT {{baseUrl}}/pacientes/88899900011
+Content-Type: application/json
+
+{
+  "nome_completo": "Carlos Eduardo Mendonça Filho",
+  "data_nascimento": "1974-03-25",
+  "sexo_biologico": "Masculino",
+  "genero": "Homem Cis",
+  "rg": "6123987-SDS/PE",
+  "cartao_sus": "898001234567890",
+  "telefone": "(81) 99999-0000",
+  "email": "carlos.mendonca@email.com",
+  "raca_cor": "parda",
+  "estado_civil": "casado",
+  "escolaridade": "Pós-Graduação",
+  "ocupacao": "Engenheiro Civil",
+  "faixa_renda_familiar": "5 a 8 salários mínimos",
+  "possui_plano_saude": true,
+  "operadora_plano": "SulAmérica",
+  "endereco_logradouro": "Rua do Futuro",
+  "endereco_numero": "850",
+  "endereco_complemento": "Apto 1201",
+  "endereco_bairro": "Jaqueira",
+  "endereco_cidade": "Recife",
+  "endereco_estado": "PE",
+  "endereco_cep": "52050-010",
+  "contato_emerg_nome": "Patrícia Mendonça",
+  "contato_emerg_numero": "(81) 99412-9988",
+  "contato_emerg_relacao": "Esposa"
+}
+
+### Deletar paciente (sem vínculos ativos)
+DELETE {{baseUrl}}/pacientes/88899900011
+
+
+###############################################################################
+# 2. PROFISSIONAIS DE SAÚDE (Herança Disjunta + UNIQUE conselho/numero)
+###############################################################################
+
+### Listar profissionais de saúde
+GET {{baseUrl}}/profissionais
+Accept: application/json
+
+### Criar profissional de saúde
+POST {{baseUrl}}/profissionais
+Content-Type: application/json
+
+{
+  "cpf": "99900011122",
+  "nome_completo": "Dra. Renata Bezerra Gomes",
+  "data_nascimento": "1987-06-10",
+  "sexo_biologico": "Feminino",
+  "genero": "Mulher Cis",
+  "rg": "7412589-SDS/PE",
+  "conselho_registro": "CRF-PE",
+  "numero_registro": "11234",
+  "especialidade_area": "Farmácia Hospitalar e Oncologia",
+  "instituicao_vinculo_principal": "IMIP"
+}
+
+### Atualizar profissional de saúde
+PUT {{baseUrl}}/profissionais/99900011122
+Content-Type: application/json
+
+{
+  "nome_completo": "Dra. Renata Bezerra Gomes",
+  "data_nascimento": "1987-06-10",
+  "sexo_biologico": "Feminino",
+  "conselho_registro": "CRF-PE",
+  "numero_registro": "11234",
+  "especialidade_area": "Farmácia Clínica e Hospitalar",
+  "instituicao_vinculo_principal": "Hospital das Clínicas UFPE"
+}
+
+### Deletar profissional de saúde
+DELETE {{baseUrl}}/profissionais/99900011122
+
+
+###############################################################################
+# 3. ESTAGIÁRIOS (Herança Disjunta de PESSOA)
+###############################################################################
+
+### Listar estagiários
+GET {{baseUrl}}/estagiarios
+Accept: application/json
+
+### Criar estagiário
+POST {{baseUrl}}/estagiarios
+Content-Type: application/json
+
+{
+  "cpf": "12312312399",
+  "nome_completo": "Pedro Henrique Santana",
+  "data_nascimento": "2004-02-19",
+  "sexo_biologico": "Masculino",
+  "telefone": "(81) 98877-6655",
+  "instituicao_ensino": "UFPE",
+  "curso_formacao": "Farmácia"
+}
+
+### Atualizar estagiário
+PUT {{baseUrl}}/estagiarios/12312312399
+Content-Type: application/json
+
+{
+  "nome_completo": "Pedro Henrique Santana",
+  "data_nascimento": "2004-02-19",
+  "sexo_biologico": "Masculino",
+  "telefone": "(81) 98877-1111",
+  "instituicao_ensino": "Universidade Federal de Pernambuco (UFPE)",
+  "curso_formacao": "Farmácia (9º Período)"
+}
+
+### Deletar estagiário
+DELETE {{baseUrl}}/estagiarios/12312312399
+
+
+###############################################################################
+# 4. ESTABELECIMENTOS DE SAÚDE
+###############################################################################
+
+### Listar estabelecimentos
+GET {{baseUrl}}/estabelecimentos
+Accept: application/json
+
+### Criar estabelecimento
+POST {{baseUrl}}/estabelecimentos
+Content-Type: application/json
+
+{
+  "nome": "Policlínica Gouveia de Barros",
+  "tipo_atendimento": "publico",
+  "endereco_logradouro": "Largo da Santa Cruz",
+  "endereco_numero": "S/N",
+  "endereco_bairro": "Boa Vista",
+  "endereco_cidade": "Recife",
+  "endereco_estado": "PE",
+  "endereco_cep": "50060-290"
+}
+
+### Atualizar estabelecimento
+PUT {{baseUrl}}/estabelecimentos/3
+Content-Type: application/json
+
+{
+  "nome": "Policlínica Lessa de Andrade",
+  "tipo_atendimento": "publico",
+  "endereco_logradouro": "Estrada dos Remédios",
+  "endereco_numero": "2416",
+  "endereco_bairro": "Madalena",
+  "endereco_cidade": "Recife",
+  "endereco_estado": "PE",
+  "endereco_cep": "50720-715"
+}
+
+### Deletar estabelecimento
+DELETE {{baseUrl}}/estabelecimentos/3
+
+
+###############################################################################
+# 5. ATENDIMENTOS [Correção 1 da Etapa 2: Antiga CONSULTA renomeada]
+###############################################################################
+
+### Listar atendimentos clínicos
+GET {{baseUrl}}/atendimentos
+Accept: application/json
+
+### Criar novo atendimento clínico
+POST {{baseUrl}}/atendimentos
+Content-Type: application/json
+
+{
+  "data_realizacao": "2026-11-18T10:30:00",
+  "especialidade_medica": "Farmácia Clínica - Acompanhamento de Polifarmácia",
+  "cpf_paciente": "11122233344",
+  "cpf_profissional_resp": "44455566677",
+  "cpf_estagiario": "66677788899",
+  "id_estabelecimento": 1
+}
+
+### Atualizar atendimento clínico
+PUT {{baseUrl}}/atendimentos/4
+Content-Type: application/json
+
+{
+  "data_realizacao": "2026-11-18T11:00:00",
+  "especialidade_medica": "Farmácia Clínica - Reconciliação Medicamentosa",
+  "cpf_paciente": "11122233344",
+  "cpf_profissional_resp": "44455566677",
+  "cpf_estagiario": "66677788899",
+  "id_estabelecimento": 1
+}
+
+### Deletar atendimento clínico
+DELETE {{baseUrl}}/atendimentos/4
+
+
+###############################################################################
+# 6. CONSULTAS [Correção 2 da Etapa 2: Histórico Clínico do Paciente]
+###############################################################################
+
+### Listar histórico clínico de consultas
+GET {{baseUrl}}/consultas
+Accept: application/json
+
+### Criar registro de consulta (histórico clínico)
+POST {{baseUrl}}/consultas
+Content-Type: application/json
+
+{
+  "cpf_paciente": "11122233344",
+  "data_consulta": "2026-11-18",
+  "resumo_historico": "Paciente retorna referindo melhora completa dos episódios de tontura matinal após ajuste de horário da Losartana.",
+  "observacoes": "Pressão arterial controlada em domicílio (média 124/78 mmHg)."
+}
+
+### Atualizar registro de consulta (histórico clínico)
+PUT {{baseUrl}}/consultas/4
+Content-Type: application/json
+
+{
+  "cpf_paciente": "11122233344",
+  "data_consulta": "2026-11-18",
+  "resumo_historico": "Paciente retorna sem queixas de tontura matinal e ótima adesão terapêutica.",
+  "observacoes": "Manter esquema terapêutico atual e retorno em 60 dias."
+}
+
+### Deletar registro de consulta
+DELETE {{baseUrl}}/consultas/4
+
+
+###############################################################################
+# 7. AGENDAMENTOS DE MEDIÇÃO E TIPOS DE PARÂMETRO
+###############################################################################
+
+### Listar tipos de parâmetro
+GET {{baseUrl}}/tipos-parametro
+Accept: application/json
+
+### Listar agendamentos de medição (com parâmetros associados N:N)
+GET {{baseUrl}}/agendamentos
+Accept: application/json
+
+### Criar agendamento de medição vinculado a parâmetros (N:N)
+POST {{baseUrl}}/agendamentos
+Content-Type: application/json
+
+{
+  "data_hora_prevista": "2026-11-28T09:00:00",
+  "status": "pendente",
+  "observacoes_orientacoes": "Trazer diário de aferição residencial.",
+  "cpf_paciente": "22233344455",
+  "cpf_profissional": "55566677788",
+  "ids_tipos_parametro": [1, 2, 4]
+}
+
+
+###############################################################################
+# 8. MEDIÇÕES CLÍNICAS [Correção 1 da Etapa 2: FK id_atendimento]
+###############################################################################
+
+### Listar medições clínicas
+GET {{baseUrl}}/medicoes
+Accept: application/json
+
+### Criar medição clínica vinculada a um ATENDIMENTO (id_atendimento)
+POST {{baseUrl}}/medicoes
+Content-Type: application/json
+
+{
+  "valor": "126",
+  "data_hora": "2026-11-18T10:40:00",
+  "cpf_paciente": "11122233344",
+  "id_tipo_parametro": 1,
+  "id_agendamento": 1,
+  "id_atendimento": 1
+}
+
+
+###############################################################################
+# 9. MEDICAMENTOS E USO DE MEDICAMENTOS [Correção 3 da Etapa 2: PK Composta]
+###############################################################################
+
+### Listar catálogo de medicamentos
+GET {{baseUrl}}/medicamentos
+Accept: application/json
+
+### Criar medicamento
+POST {{baseUrl}}/medicamentos
+Content-Type: application/json
+
+{
+  "nome_medicamento": "Anlodipino 5mg"
+}
+
+### Listar todos os usos de medicamentos (N:N)
+GET {{baseUrl}}/uso-medicamentos
+Accept: application/json
+
+### Buscar uso de medicamento pela Chave Primária Composta (cpf_paciente, id_medicamento, data_inicio)
+GET {{baseUrl}}/uso-medicamentos/11122233344/1/2025-03-10
+Accept: application/json
+
+### Criar novo uso de medicamento (PK Composta: cpf_paciente + id_medicamento + data_inicio)
+POST {{baseUrl}}/uso-medicamentos
+Content-Type: application/json
+
+{
+  "cpf_paciente": "33344455566",
+  "id_medicamento": 6,
+  "data_inicio": "2026-11-10",
+  "dose_prescrita": "500 mg",
+  "forma_farmaceutica": "Comprimido",
+  "via_administracao": "Oral",
+  "frequencia_uso": "6 em 6 horas se dor ou febre",
+  "instrucoes_adicionais": "Uso esporádico por até 3 dias.",
+  "origem_uso": "conta_propria",
+  "data_termino": "2026-11-13"
+}
+
+### Atualizar uso de medicamento pela Chave Primária Composta
+PUT {{baseUrl}}/uso-medicamentos/33344455566/6/2026-11-10
+Content-Type: application/json
+
+{
+  "dose_prescrita": "500 mg",
+  "forma_farmaceutica": "Comprimido",
+  "via_administracao": "Oral",
+  "frequencia_uso": "8 em 8 horas se cefaleia",
+  "instrucoes_adicionais": "Orientada pelo farmacêutico sobre dose máxima diária.",
+  "origem_uso": "conta_propria",
+  "data_termino": "2026-11-14"
+}
+
+### Deletar uso de medicamento pela Chave Primária Composta
+DELETE {{baseUrl}}/uso-medicamentos/33344455566/6/2026-11-10
+
+
+###############################################################################
+# 10. REAÇÕES ALÉRGICAS, CONDIÇÕES DE SAÚDE E RESULTADOS DE EXAME
+###############################################################################
+
+### Listar resultados de exame (separados de CONSULTA)
+GET {{baseUrl}}/resultados-exame
+Accept: application/json
+
+### Listar reações alérgicas
+GET {{baseUrl}}/reacoes-alergicas
+Accept: application/json
+
+### Listar condições de saúde
+GET {{baseUrl}}/condicoes-saude
+Accept: application/json
+
+### Listar condições associadas aos pacientes
+GET {{baseUrl}}/condicoes-paciente
+Accept: application/json

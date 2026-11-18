@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Modelo Relacional - Farmacoterapêutico" id="rel-model-grupo5">
+    <mxGraphModel dx="3196" dy="3021" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="legend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" value="As setas mostram apenas a hierarquia de especializacao (PESSOA -&amp;gt; PACIENTE / PROFISSIONAL_DE_SAUDE / ESTAGIARIO) e o relacionamento N:N (AGENDAMENTO_TIPO_PARAMETRO). As demais chaves estrangeiras ja estao documentadas por extenso em cada atributo, no formato: coluna (FK TABELA_REFERENCIADA, NULL ou NOT NULL)." vertex="1">
+          <mxGeometry height="60" width="2860" x="40" y="-100" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;PROFISSIONAL_DE_SAUDE&lt;/b&gt;&lt;hr&gt;&lt;u&gt;cpf&lt;/u&gt; (PK, FK PESSOA)&lt;br&gt;conselho_registro (UNIQUE)&lt;br&gt;numero_registro (UNIQUE)&lt;br&gt;especialidade_area&lt;br&gt;instituicao_vinculo_principal" vertex="1">
+          <mxGeometry height="150" width="360" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;PESSOA&lt;/b&gt;&lt;hr&gt;&lt;u&gt;cpf&lt;/u&gt; (PK)&lt;br&gt;nome_completo&lt;br&gt;data_nascimento&lt;br&gt;sexo_biologico&lt;br&gt;genero&lt;br&gt;rg" vertex="1">
+          <mxGeometry height="170" width="360" x="460" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;ESTAGIARIO&lt;/b&gt;&lt;hr&gt;&lt;u&gt;cpf&lt;/u&gt; (PK, FK PESSOA)&lt;br&gt;telefone&lt;br&gt;instituicao_ensino&lt;br&gt;curso_formacao" vertex="1">
+          <mxGeometry height="130" width="360" x="880" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;ESTABELECIMENTO_DE_SAUDE&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_estabelecimento&lt;/u&gt; (PK)&lt;br&gt;nome&lt;br&gt;tipo_atendimento&lt;br&gt;&lt;i&gt;CHECK IN (publico, privado)&lt;/i&gt;&lt;br&gt;endereco_logradouro&lt;br&gt;endereco_numero&lt;br&gt;endereco_complemento&lt;br&gt;endereco_bairro&lt;br&gt;endereco_cidade&lt;br&gt;endereco_estado&lt;br&gt;endereco_cep" vertex="1">
+          <mxGeometry height="270" width="360" x="1300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;TIPO_PARAMETRO&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_tipo_parametro&lt;/u&gt; (PK)&lt;br&gt;tipo_nome&lt;br&gt;unidade_medida&lt;br&gt;faixa_referencia&lt;br&gt;cpf_profissional_cadastrou (FK PROFISSIONAL_DE_SAUDE, NOT NULL)" vertex="1">
+          <mxGeometry height="150" width="360" x="460" y="416" as="geometry" />
+        </mxCell>
+        <mxCell id="t11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;MEDICAMENTO&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_medicamento&lt;/u&gt; (PK)&lt;br&gt;nome_medicamento" vertex="1">
+          <mxGeometry height="90" width="360" x="1752" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;CONDICAO_DE_SAUDE&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_condicao&lt;/u&gt; (PK)&lt;br&gt;nome_condicao&lt;br&gt;natureza&lt;br&gt;&lt;i&gt;CHECK IN (cronica, aguda)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="130" width="360" x="2172" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;AGENDAMENTO_TIPO_PARAMETRO&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_agendamento&lt;/u&gt; (PK, FK AGENDAMENTO_MEDICAO)&lt;br&gt;&lt;u&gt;id_tipo_parametro&lt;/u&gt; (PK, FK TIPO_PARAMETRO)" vertex="1">
+          <mxGeometry height="90" width="360" x="460" y="632" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;PACIENTE&lt;/b&gt;&lt;hr&gt;&lt;u&gt;cpf&lt;/u&gt; (PK, FK PESSOA)&lt;br&gt;cartao_sus&lt;br&gt;telefone&lt;br&gt;email&lt;br&gt;raca_cor&lt;br&gt;&lt;i&gt;CHECK IN (branca, preta, parda, amarela, indigena)&lt;/i&gt;&lt;br&gt;estado_civil&lt;br&gt;&lt;i&gt;CHECK IN (solteiro, casado, uniao_estavel, divorciado, viuvo)&lt;/i&gt;&lt;br&gt;escolaridade&lt;br&gt;ocupacao&lt;br&gt;faixa_renda_familiar&lt;br&gt;possui_plano_saude&lt;br&gt;operadora_plano&lt;br&gt;endereco_logradouro&lt;br&gt;endereco_numero&lt;br&gt;endereco_complemento&lt;br&gt;endereco_bairro&lt;br&gt;endereco_cidade&lt;br&gt;endereco_estado&lt;br&gt;endereco_cep&lt;br&gt;contato_emerg_nome&lt;br&gt;contato_emerg_numero&lt;br&gt;contato_emerg_relacao" vertex="1">
+          <mxGeometry height="510" width="360" x="1720" y="476" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;CONSULTA&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_consulta&lt;/u&gt; (PK)&lt;br&gt;data_realizacao&lt;br&gt;especialidade_medica&lt;br&gt;cpf_paciente (FK PACIENTE, NOT NULL)&lt;br&gt;cpf_profissional_resp (FK PROFISSIONAL_DE_SAUDE, NOT NULL)&lt;br&gt;cpf_estagiario (FK ESTAGIARIO, NULL)&lt;br&gt;id_estabelecimento (FK ESTABELECIMENTO_DE_SAUDE, NOT NULL)" vertex="1">
+          <mxGeometry height="190" width="360" x="40" y="821" as="geometry" />
+        </mxCell>
+        <mxCell id="t8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;AGENDAMENTO_MEDICAO&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_agendamento&lt;/u&gt; (PK)&lt;br&gt;data_hora_prevista&lt;br&gt;status&lt;br&gt;&lt;i&gt;CHECK IN (pendente, realizado, cancelado)&lt;/i&gt;&lt;br&gt;observacoes_orientacoes&lt;br&gt;cpf_paciente (FK PACIENTE, NOT NULL)&lt;br&gt;cpf_profissional (FK PROFISSIONAL_DE_SAUDE, NOT NULL)" vertex="1">
+          <mxGeometry height="190" width="360" x="460" y="821" as="geometry" />
+        </mxCell>
+        <mxCell id="t10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;MEDICAO_CLINICA&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_medicao&lt;/u&gt; (PK)&lt;br&gt;valor&lt;br&gt;data_hora&lt;br&gt;cpf_paciente (FK PACIENTE, NOT NULL)&lt;br&gt;id_tipo_parametro (FK TIPO_PARAMETRO, NOT NULL)&lt;br&gt;id_agendamento (FK AGENDAMENTO_MEDICAO, NULL)&lt;br&gt;id_consulta (FK CONSULTA, NULL)" vertex="1">
+          <mxGeometry height="190" width="360" x="880" y="821" as="geometry" />
+        </mxCell>
+        <mxCell id="t13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;REACAO_ALERGICA&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_reacao&lt;/u&gt; (PK)&lt;br&gt;descricao_reacao&lt;br&gt;data_ocorrencia&lt;br&gt;cpf_paciente (FK PACIENTE, NOT NULL)&lt;br&gt;id_medicamento (FK MEDICAMENTO, NULL)" vertex="1">
+          <mxGeometry height="150" width="360" x="1300" y="821" as="geometry" />
+        </mxCell>
+        <mxCell id="t12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;USO_MEDICAMENTO&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_uso&lt;/u&gt; (PK)&lt;br&gt;dose_prescrita&lt;br&gt;forma_farmaceutica&lt;br&gt;via_administracao&lt;br&gt;frequencia_uso&lt;br&gt;instrucoes_adicionais&lt;br&gt;origem_uso&lt;br&gt;&lt;i&gt;CHECK IN (prescrito, conta_propria)&lt;/i&gt;&lt;br&gt;data_inicio&lt;br&gt;data_termino&lt;br&gt;cpf_paciente (FK PACIENTE, NOT NULL)&lt;br&gt;id_medicamento (FK MEDICAMENTO, NOT NULL)" vertex="1">
+          <mxGeometry height="290" width="360" x="48" y="1184" as="geometry" />
+        </mxCell>
+        <mxCell id="t15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;CONDICAO_DO_PACIENTE&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_condicao_paciente&lt;/u&gt; (PK)&lt;br&gt;data_inicio_sintomas_diagnostico&lt;br&gt;cpf_paciente (FK PACIENTE, NOT NULL)&lt;br&gt;id_condicao (FK CONDICAO_DE_SAUDE, NOT NULL)" vertex="1">
+          <mxGeometry height="130" width="360" x="468" y="1184" as="geometry" />
+        </mxCell>
+        <mxCell id="t16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;RESULTADO_EXAME&lt;/b&gt;&lt;hr&gt;&lt;u&gt;id_resultado&lt;/u&gt; (PK)&lt;br&gt;resultado_textual&lt;br&gt;cpf_paciente (FK PACIENTE, NOT NULL)" vertex="1">
+          <mxGeometry height="110" width="360" x="908" y="1184" as="geometry" />
+        </mxCell>
+        <mxCell id="e-t3-t1" edge="1" parent="1" source="t3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#666666;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="t1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-t4-t1" edge="1" parent="1" source="t4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#666666;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="t1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-t2-t1" edge="1" parent="1" source="t2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="t1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-t9-t7" edge="1" parent="1" source="t9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="t7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-t9-t8" edge="1" parent="1" source="t9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=10;strokeColor=#666666;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="t8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

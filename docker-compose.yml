@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: farmaco_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: grupo5
+      POSTGRES_PASSWORD: grupo5_password
+      POSTGRES_DB: farmacoterapeutico
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grupo5 -d farmacoterapeutico"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: farmaco_backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://grupo5:grupo5_password@db:5432/farmacoterapeutico
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: farmaco_frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
