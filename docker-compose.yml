@@ -8,7 +8,9 @@ services:
       POSTGRES_PASSWORD: grupo5_password
       POSTGRES_DB: farmacoterapeutico
     ports:
-      - "5433:5432"
+      # Porta do PostgreSQL na máquina host. Padrão 5432; se estiver ocupada,
+      # defina DB_PORT no arquivo .env (ex.: DB_PORT=5433). Veja .env.example.
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

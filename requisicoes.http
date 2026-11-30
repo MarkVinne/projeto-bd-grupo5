@@ -1,5 +1,9 @@
 @baseUrl = http://localhost:8000
 
+# Observação: os IDs usados nos exemplos de PUT/DELETE consideram o banco recém-criado
+# pelo seed (docker compose down -v && docker compose up --build -d) e as requisições
+# executadas na ordem deste arquivo (cada POST cria o registro que o PUT/DELETE seguinte usa).
+
 ###############################################################################
 # 0. RESUMO DO SISTEMA (DASHBOARD)
 ###############################################################################
@@ -294,6 +298,35 @@ DELETE {{baseUrl}}/consultas/4
 GET {{baseUrl}}/tipos-parametro
 Accept: application/json
 
+### Buscar tipo de parâmetro por ID
+GET {{baseUrl}}/tipos-parametro/1
+Accept: application/json
+
+### Criar tipo de parâmetro
+POST {{baseUrl}}/tipos-parametro
+Content-Type: application/json
+
+{
+  "tipo_nome": "Saturação de Oxigênio (SpO2)",
+  "unidade_medida": "%",
+  "faixa_referencia": "95 - 100 %",
+  "cpf_profissional_cadastrou": "44455566677"
+}
+
+### Atualizar tipo de parâmetro
+PUT {{baseUrl}}/tipos-parametro/5
+Content-Type: application/json
+
+{
+  "tipo_nome": "Saturação Periférica de Oxigênio (SpO2)",
+  "unidade_medida": "%",
+  "faixa_referencia": "94 - 100 %",
+  "cpf_profissional_cadastrou": "44455566677"
+}
+
+### Deletar tipo de parâmetro
+DELETE {{baseUrl}}/tipos-parametro/5
+
 ### Listar agendamentos de medição (com parâmetros associados N:N)
 GET {{baseUrl}}/agendamentos
 Accept: application/json
@@ -310,6 +343,42 @@ Content-Type: application/json
   "cpf_profissional": "55566677788",
   "ids_tipos_parametro": [1, 2, 4]
 }
+
+### Buscar agendamento por ID
+GET {{baseUrl}}/agendamentos/4
+Accept: application/json
+
+### Atualizar agendamento (substitui os parâmetros N:N associados)
+PUT {{baseUrl}}/agendamentos/4
+Content-Type: application/json
+
+{
+  "data_hora_prevista": "2026-11-28T10:00:00",
+  "status": "realizado",
+  "observacoes_orientacoes": "Medições realizadas na farmácia da unidade.",
+  "cpf_paciente": "22233344455",
+  "cpf_profissional": "55566677788",
+  "ids_tipos_parametro": [1, 2]
+}
+
+### Listar vínculos N:N entre agendamentos e tipos de parâmetro
+GET {{baseUrl}}/agendamentos-parametros
+Accept: application/json
+
+### Vincular um tipo de parâmetro a um agendamento (N:N)
+POST {{baseUrl}}/agendamentos-parametros
+Content-Type: application/json
+
+{
+  "id_agendamento": 4,
+  "id_tipo_parametro": 3
+}
+
+### Desvincular um tipo de parâmetro de um agendamento (N:N)
+DELETE {{baseUrl}}/agendamentos-parametros/4/3
+
+### Deletar agendamento (os vínculos N:N são removidos antes do agendamento)
+DELETE {{baseUrl}}/agendamentos/4
 
 
 ###############################################################################
@@ -333,6 +402,26 @@ Content-Type: application/json
   "id_atendimento": 1
 }
 
+### Buscar medição clínica por ID
+GET {{baseUrl}}/medicoes/5
+Accept: application/json
+
+### Atualizar medição clínica
+PUT {{baseUrl}}/medicoes/5
+Content-Type: application/json
+
+{
+  "valor": "124",
+  "data_hora": "2026-11-18T10:45:00",
+  "cpf_paciente": "11122233344",
+  "id_tipo_parametro": 1,
+  "id_agendamento": 1,
+  "id_atendimento": 1
+}
+
+### Deletar medição clínica
+DELETE {{baseUrl}}/medicoes/5
+
 
 ###############################################################################
 # 9. MEDICAMENTOS E USO DE MEDICAMENTOS [Correção 3 da Etapa 2: PK Composta]
@@ -349,6 +438,21 @@ Content-Type: application/json
 {
   "nome_medicamento": "Anlodipino 5mg"
 }
+
+### Buscar medicamento por ID
+GET {{baseUrl}}/medicamentos/7
+Accept: application/json
+
+### Atualizar medicamento
+PUT {{baseUrl}}/medicamentos/7
+Content-Type: application/json
+
+{
+  "nome_medicamento": "Besilato de Anlodipino 5mg"
+}
+
+### Deletar medicamento
+DELETE {{baseUrl}}/medicamentos/7
 
 ### Listar todos os usos de medicamentos (N:N)
 GET {{baseUrl}}/uso-medicamentos
@@ -401,14 +505,161 @@ DELETE {{baseUrl}}/uso-medicamentos/33344455566/6/2026-11-10
 GET {{baseUrl}}/resultados-exame
 Accept: application/json
 
+### Criar resultado de exame
+POST {{baseUrl}}/resultados-exame
+Content-Type: application/json
+
+{
+  "resultado_textual": "Hemoglobina glicada (HbA1c): 6,9% — controle glicêmico adequado.",
+  "cpf_paciente": "11122233344"
+}
+
+### Buscar resultado de exame por ID
+GET {{baseUrl}}/resultados-exame/4
+Accept: application/json
+
+### Atualizar resultado de exame
+PUT {{baseUrl}}/resultados-exame/4
+Content-Type: application/json
+
+{
+  "resultado_textual": "Hemoglobina glicada (HbA1c): 6,8% — controle glicêmico adequado (laudo revisado).",
+  "cpf_paciente": "11122233344"
+}
+
+### Deletar resultado de exame
+DELETE {{baseUrl}}/resultados-exame/4
+
 ### Listar reações alérgicas
 GET {{baseUrl}}/reacoes-alergicas
 Accept: application/json
+
+### Criar reação alérgica
+POST {{baseUrl}}/reacoes-alergicas
+Content-Type: application/json
+
+{
+  "descricao_reacao": "Prurido e urticária leve após a primeira dose.",
+  "data_ocorrencia": "2026-11-12",
+  "cpf_paciente": "33344455566",
+  "id_medicamento": 6
+}
+
+### Buscar reação alérgica por ID
+GET {{baseUrl}}/reacoes-alergicas/3
+Accept: application/json
+
+### Atualizar reação alérgica
+PUT {{baseUrl}}/reacoes-alergicas/3
+Content-Type: application/json
+
+{
+  "descricao_reacao": "Prurido, urticária leve e edema palpebral após a primeira dose.",
+  "data_ocorrencia": "2026-11-12",
+  "cpf_paciente": "33344455566",
+  "id_medicamento": 6
+}
+
+### Deletar reação alérgica
+DELETE {{baseUrl}}/reacoes-alergicas/3
 
 ### Listar condições de saúde
 GET {{baseUrl}}/condicoes-saude
 Accept: application/json
 
+### Criar condição de saúde
+POST {{baseUrl}}/condicoes-saude
+Content-Type: application/json
+
+{
+  "nome_condicao": "Asma",
+  "natureza": "cronica"
+}
+
+### Buscar condição de saúde por ID
+GET {{baseUrl}}/condicoes-saude/6
+Accept: application/json
+
+### Atualizar condição de saúde
+PUT {{baseUrl}}/condicoes-saude/6
+Content-Type: application/json
+
+{
+  "nome_condicao": "Asma Brônquica",
+  "natureza": "cronica"
+}
+
 ### Listar condições associadas aos pacientes
 GET {{baseUrl}}/condicoes-paciente
+Accept: application/json
+
+### Associar condição de saúde a um paciente
+POST {{baseUrl}}/condicoes-paciente
+Content-Type: application/json
+
+{
+  "data_inicio_sintomas_diagnostico": "2026-11-01",
+  "cpf_paciente": "33344455566",
+  "id_condicao": 6
+}
+
+### Buscar condição do paciente por ID
+GET {{baseUrl}}/condicoes-paciente/6
+Accept: application/json
+
+### Atualizar condição do paciente
+PUT {{baseUrl}}/condicoes-paciente/6
+Content-Type: application/json
+
+{
+  "data_inicio_sintomas_diagnostico": "2026-10-28",
+  "cpf_paciente": "33344455566",
+  "id_condicao": 6
+}
+
+### Deletar condição do paciente
+DELETE {{baseUrl}}/condicoes-paciente/6
+
+### Deletar condição de saúde (após remover as associações com pacientes, por causa do ON DELETE RESTRICT)
+DELETE {{baseUrl}}/condicoes-saude/6
+
+
+###############################################################################
+# 11. CONSULTAS E RELATÓRIOS (Etapa 4)
+###############################################################################
+
+### Listar as consultas disponíveis (título, descrição e SQL de cada uma)
+GET {{baseUrl}}/relatorios
+Accept: application/json
+
+### Medicamentos em uso por paciente
+GET {{baseUrl}}/relatorios/medicamentos-em-uso
+Accept: application/json
+
+### Medicamentos em uso filtrando por um paciente
+GET {{baseUrl}}/relatorios/medicamentos-em-uso?cpf_paciente=11122233344
+Accept: application/json
+
+### Alerta: paciente usando medicamento ao qual já teve reação alérgica
+GET {{baseUrl}}/relatorios/alertas-alergia
+Accept: application/json
+
+### Perfil farmacoterapêutico dos pacientes (condições crônicas, medicamentos ativos, polifarmácia)
+GET {{baseUrl}}/relatorios/perfil-pacientes
+Accept: application/json
+
+### Última medição de cada parâmetro por paciente (DISTINCT ON)
+GET {{baseUrl}}/relatorios/ultimas-medicoes
+Accept: application/json
+
+### Agendamentos de medição pendentes (STRING_AGG dos parâmetros)
+GET {{baseUrl}}/relatorios/agendamentos-pendentes
+Accept: application/json
+
+### Atendimentos por estabelecimento (LEFT JOIN + GROUP BY)
+GET {{baseUrl}}/relatorios/atendimentos-por-estabelecimento
+Accept: application/json
+
+### Atividade dos profissionais de saúde
+GET {{baseUrl}}/relatorios/atividade-profissionais
 Accept: application/json

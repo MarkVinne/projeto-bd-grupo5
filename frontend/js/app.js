@@ -38,7 +38,11 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    document.getElementById("relatorio-select").addEventListener("change", atualizarInfoRelatorio);
+    document.getElementById("relatorio-executar").addEventListener("click", executarRelatorio);
+
     refreshAll();
+    carregarRelatorios();
 });
 
 function showAlert(message, type = "success") {
@@ -149,6 +153,7 @@ async function refreshAll() {
         renderReacoesAlergicas();
         renderCondicoesSaude();
         renderCondicoesPaciente();
+        renderFiltroPacienteRelatorio();
     } catch (err) {
         showAlert(`Falha ao comunicar com a API (${API_BASE}): ${err.message}`, "danger");
     }
@@ -1372,4 +1377,92 @@ function openCondicaoPacienteModal(item = null) {
             }
         }
     );
+}
+
+// ==========================================
+// 11. CONSULTAS & RELATÓRIOS (GET /relatorios)
+// ==========================================
+let relatorios = [];
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function formatarCelula(value) {
+    if (value === null || value === undefined) return "<span class='text-muted'>—</span>";
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
+        return escapeHtml(new Date(value).toLocaleString("pt-BR"));
+    }
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        const [y, m, d] = value.split("-");
+        return `${d}/${m}/${y}`;
+    }
+    return escapeHtml(value);
+}
+
+function rotuloColuna(col) {
+    const texto = col.replace(/_/g, " ");
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+async function carregarRelatorios() {
+    try {
+        relatorios = await apiRequest("/relatorios");
+        document.getElementById("relatorio-select").innerHTML = relatorios
+            .map((r) => `<option value="${r.id}">${escapeHtml(r.titulo)}</option>`)
+            .join("");
+        atualizarInfoRelatorio();
+        await executarRelatorio();
+    } catch (err) {
+        showAlert(`Falha ao carregar as consultas: ${err.message}`, "danger");
+    }
+}
+
+function renderFiltroPacienteRelatorio() {
+    const select = document.getElementById("relatorio-paciente");
+    const atual = select.value;
+    select.innerHTML =
+        `<option value="">Todos os pacientes</option>` +
+        state.pacientes
+            .map((p) => `<option value="${p.cpf}">${escapeHtml(p.nome_completo)} (${p.cpf})</option>`)
+            .join("");
+    select.value = state.pacientes.some((p) => p.cpf === atual) ? atual : "";
+}
+
+function relatorioSelecionado() {
+    const id = document.getElementById("relatorio-select").value;
+    return relatorios.find((r) => r.id === id);
+}
+
+function atualizarInfoRelatorio() {
+    const rel = relatorioSelecionado();
+    if (!rel) return;
+    document.getElementById("relatorio-descricao").textContent = rel.descricao;
+    document.getElementById("relatorio-sql").textContent = rel.sql;
+    document.getElementById("relatorio-filtro-wrapper").classList.toggle("d-none", !rel.filtra_paciente);
+    document.getElementById("relatorio-thead").innerHTML = "";
+    document.getElementById("relatorio-tbody").innerHTML = "";
+}
+
+async function executarRelatorio() {
+    const rel = relatorioSelecionado();
+    if (!rel) return;
+    const cpf = document.getElementById("relatorio-paciente").value;
+    const query = rel.filtra_paciente && cpf ? `?cpf_paciente=${encodeURIComponent(cpf)}` : "";
+    try {
+        const resultado = await apiRequest(`/relatorios/${rel.id}${query}`);
+        document.getElementById("relatorio-thead").innerHTML =
+            "<tr>" + resultado.colunas.map((c) => `<th>${escapeHtml(rotuloColuna(c))}</th>`).join("") + "</tr>";
+        document.getElementById("relatorio-tbody").innerHTML = resultado.linhas.length
+            ? resultado.linhas
+                  .map((linha) => "<tr>" + resultado.colunas.map((c) => `<td>${formatarCelula(linha[c])}</td>`).join("") + "</tr>")
+                  .join("")
+            : `<tr><td colspan="${resultado.colunas.length}" class="text-center text-muted py-4">Nenhum registro encontrado.</td></tr>`;
+    } catch (err) {
+        showAlert(`Erro ao executar a consulta: ${err.message}`, "danger");
+    }
 }
