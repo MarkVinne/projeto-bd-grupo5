@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from . import models, schemas
 from .database import Base, SessionLocal, engine, get_db
+from .relatorios import router as relatorios_router
 from .seed import run_seed
 
 
@@ -41,6 +42,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(relatorios_router)
 
 
 def handle_db_error(db: Session, exc: Exception):
@@ -131,6 +134,18 @@ def check_disjoint_role(db: Session, cpf: str, target_role: str):
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Violação de herança disjunta de PESSOA: o CPF {cpf} já está cadastrado como ESTAGIARIO.",
             )
+
+
+def remover_pessoa_do_subtipo(db: Session, cpf: str):
+    """
+    Como a especialização de PESSOA é disjunta, ao remover o único subtipo
+    (PACIENTE, PROFISSIONAL_DE_SAUDE ou ESTAGIARIO) a linha em PESSOA ficaria
+    órfã. Ela é removida na mesma transação do subtipo.
+    """
+    db.flush()
+    db.query(models.Pessoa).filter(models.Pessoa.cpf == cpf).delete(
+        synchronize_session=False
+    )
 
 
 # =========================================================
@@ -335,6 +350,7 @@ def deletar_paciente(cpf: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Paciente não encontrado.")
     try:
         db.delete(pac)
+        remover_pessoa_do_subtipo(db, cpf)
         db.commit()
         return {"mensagem": f"Paciente {cpf} removido com sucesso."}
     except (IntegrityError, DBAPIError) as exc:
@@ -491,6 +507,7 @@ def deletar_profissional(cpf: str, db: Session = Depends(get_db)):
         )
     try:
         db.delete(prof)
+        remover_pessoa_do_subtipo(db, cpf)
         db.commit()
         return {"mensagem": f"Profissional {cpf} removido com sucesso."}
     except (IntegrityError, DBAPIError) as exc:
@@ -628,6 +645,7 @@ def deletar_estagiario(cpf: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Estagiário não encontrado.")
     try:
         db.delete(est)
+        remover_pessoa_do_subtipo(db, cpf)
         db.commit()
         return {"mensagem": f"Estagiário {cpf} removido com sucesso."}
     except (IntegrityError, DBAPIError) as exc:
@@ -1176,6 +1194,11 @@ def deletar_agendamento(id_agendamento: int, db: Session = Depends(get_db)):
     if not ag:
         raise HTTPException(status_code=404, detail="Agendamento não encontrado.")
     try:
+        # Remove primeiro os vínculos N:N com TIPO_PARAMETRO: como a FK usa
+        # ON DELETE RESTRICT, o agendamento não pode ser removido enquanto existirem.
+        db.query(models.AgendamentoTipoParametro).filter(
+            models.AgendamentoTipoParametro.id_agendamento == id_agendamento
+        ).delete(synchronize_session=False)
         db.delete(ag)
         db.commit()
         return {"mensagem": f"Agendamento {id_agendamento} removido com sucesso."}
