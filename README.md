@@ -48,6 +48,7 @@ Conforme solicitado pelo professor na revisão da Etapa 2, as seguintes correç�
 ```text
 projeto-bd-grupo5/
 ├── docker-compose.yml          # Orquestração PostgreSQL 16 + Backend FastAPI + Frontend Nginx
+├── .env.example                # Modelo de .env (porta local do PostgreSQL via DB_PORT)
 ├── README.md                   # Documentação geral do projeto (Grupo 5)
 ├── requisicoes.http            # Exemplos prontos de requisições CRUD para todos os endpoints
 ├── docs/                       # Artefatos de referência das etapas anteriores
@@ -92,7 +93,7 @@ docker compose up --build -d
 ```
 
 2. O Docker Compose irá:
-   - Subir o container **`farmaco_db`** (PostgreSQL 16), exposto na porta **`5433`** da máquina (porta `5432` dentro da rede do Docker), e aguardar o *healthcheck*;
+   - Subir o container **`farmaco_db`** (PostgreSQL 16) na porta `5432` da máquina e aguardar o *healthcheck*;
    - Subir o container **`farmaco_backend`** (FastAPI + SQLAlchemy) na porta `8000`, criando automaticamente todas as 17 tabelas, instalando as *triggers* de herança disjunta e populando o banco com dados realistas de demonstração (*seed*);
    - Subir o container **`farmaco_frontend`** (Nginx + SPA) na porta `8080`.
 
@@ -104,7 +105,9 @@ docker compose up --build -d
 4. Para testar os endpoints via arquivo de requisições:
    - Utilize o arquivo [`requisicoes.http`](requisicoes.http) com a extensão *REST Client* do VS Code ou importe as chamadas no Insomnia/Postman. Ele cobre o CRUD de todas as entidades e as consultas de `/relatorios`; os IDs dos exemplos consideram o banco recém-criado pelo seed.
 
-5. Para acessar o banco diretamente (psql, DBeaver etc.): host `localhost`, porta `5433`, usuário `grupo5`, senha `grupo5_password`, banco `farmacoterapeutico`.
+5. Para acessar o banco diretamente (psql, DBeaver etc.): host `localhost`, porta `5432` (ou a definida em `DB_PORT`), usuário `grupo5`, senha `grupo5_password`, banco `farmacoterapeutico`.
+
+> **Porta 5432 ocupada?** Se já houver um PostgreSQL rodando na máquina, copie `.env.example` para `.env` e altere `DB_PORT` (ex.: `DB_PORT=5433`). O `.env` não vai para o Git, então cada integrante usa a sua porta. A porta só afeta o acesso externo ao banco: o backend se conecta pela rede interna do Docker (`db:5432`).
 
 6. Para encerrar os containers:
 
